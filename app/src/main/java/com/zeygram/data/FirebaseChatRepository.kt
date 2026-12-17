@@ -3,6 +3,7 @@ package com.zeygram.data
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -91,7 +92,7 @@ class FirebaseChatRepository(
                 mapOf(
                     "senderId" to senderId,
                     "text" to safeText,
-                    "createdAt" to Timestamp.now(),
+                    "createdAt" to FieldValue.serverTimestamp(),
                     "kind" to "text"
                 )
             ).await()
