@@ -129,27 +129,36 @@ private fun HomeScreen(modifier: Modifier = Modifier, onOpen: (Int) -> Unit) {
 @Composable
 private fun ChatScreen(modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
+    var activeChat by remember { mutableStateOf<String?>(null) }
     val chats = listOf(
-        Triple("General Wota", "Ada yang mau diskusi setlist minggu ini?", "GW"),
-        Triple("Theater Buddies", "Aku baru saja berbagi pengalaman theater.", "TB"),
-        Triple("Creative Fans", "Draft banner project sudah siap dilihat.", "CF"),
-        Triple("Oshi Circle", "Selamat malam semuanya! 💜", "OC")
+        Triple("General Wota", "Diskusi santai seputar fandom.", "GW"),
+        Triple("Theater Buddies", "Berbagi pengalaman theater.", "TB"),
+        Triple("Creative Fans", "Desain, fan art, dan karya.", "CF"),
+        Triple("Oshi Circle", "Ngobrol bareng sesama fans.", "OC")
     )
-    Column(modifier.fillMaxSize()) {
-        BrandHeader("Pesan", "Percakapan dan ruang obrolan fans.")
-        OutlinedTextField(
-            value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-            placeholder = { Text("Cari percakapan") },
-            leadingIcon = { Icon(Icons.Default.Search, null) },
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp)
+    val messages = remember(activeChat) {
+        mutableStateListOf(
+            "Selamat datang di ruang obrolan demo! 💜",
+            "Jaga diskusi tetap ramah dan saling menghargai."
         )
-        LazyColumn(contentPadding = PaddingValues(vertical = 10.dp)) {
-            chats.filter { it.first.contains(query, ignoreCase = true) }.forEach { chat ->
-                item {
+    }
+    var draft by remember { mutableStateOf("") }
+
+    Column(modifier.fillMaxSize()) {
+        if (activeChat == null) {
+            BrandHeader("Pesan", "Percakapan dan ruang obrolan fans.")
+            OutlinedTextField(
+                value = query, onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                placeholder = { Text("Cari percakapan") },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                singleLine = true, shape = RoundedCornerShape(16.dp)
+            )
+            LazyColumn(contentPadding = PaddingValues(vertical = 10.dp)) {
+                items(chats.filter { it.first.contains(query, ignoreCase = true) }) { chat ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { }.padding(horizontal = 18.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().clickable { activeChat = chat.first }
+                            .padding(horizontal = 18.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(Modifier.size(48.dp).background(Lilac, CircleShape), contentAlignment = Alignment.Center) {
@@ -164,8 +173,48 @@ private fun ChatScreen(modifier: Modifier = Modifier) {
                     HorizontalDivider(color = Color(0xFFF0ECF4), modifier = Modifier.padding(start = 78.dp))
                 }
             }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { activeChat = null }) { Icon(Icons.Default.ArrowBack, "Kembali") }
+                Column {
+                    Text(activeChat ?: "", color = Ink, fontWeight = FontWeight.Bold)
+                    Text("Ruang obrolan demo", color = Muted, fontSize = 11.sp)
+                }
+            }
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(messages) { message ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Surface(color = Lilac, shape = RoundedCornerShape(16.dp)) {
+                            Text(message, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = Ink, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = draft, onValueChange = { draft = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Tulis pesan...") },
+                    shape = RoundedCornerShape(24.dp), maxLines = 3
+                )
+                IconButton(
+                    onClick = {
+                        if (draft.isNotBlank()) {
+                            messages.add(draft.trim())
+                            draft = ""
+                        }
+                    },
+                    enabled = draft.isNotBlank()
+                ) { Icon(Icons.Default.Send, "Kirim", tint = Purple) }
+            }
+            Text("Pesan hanya tersimpan sementara di layar ini; belum dikirim ke pengguna lain.", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = Muted, fontSize = 10.sp)
         }
-        Text("Pratinjau UI: pesan belum dikirim atau disinkronkan ke server.", Modifier.padding(18.dp), color = Muted, fontSize = 10.sp)
     }
 }
 
