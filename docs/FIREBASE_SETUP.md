@@ -46,7 +46,7 @@ Chat membership changes and moderation actions are intentionally not client-writ
 - Configure billing alerts, quotas and budget monitoring.
 - Add abuse reporting, blocking, rate limits and moderation workflows.
 - Define data retention, deletion and privacy policy before public release.
-- Storage read access is currently limited to signed-in users, not per-chat membership. Do not store sensitive/private files there until per-resource authorization is implemented.
+- Avatar reads are currently available to signed-in users. Chat-media Storage access is deliberately denied until trusted per-chat membership authorization is implemented.
 - Firestore profile reads are authenticated but not limited to a user's friends; keep profile documents free of sensitive data.
 
 ## Current implementation status
