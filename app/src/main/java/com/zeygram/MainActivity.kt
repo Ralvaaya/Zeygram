@@ -227,18 +227,20 @@ private fun CommunityScreen(modifier: Modifier = Modifier) {
         Triple("Creative Fans", "Desain, fotografi, fan art, dan karya fans.", "🎨"),
         Triple("Fan Project Team", "Kolaborasi ide project komunitas.", "🎀")
     )
+    val joined = remember { mutableStateListOf<String>() }
     LazyColumn(modifier.fillMaxSize()) {
         item { BrandHeader("Komunitas", "Temukan circle dan teman seperjuangan.") }
         item {
             Card(Modifier.padding(horizontal = 18.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Lilac)) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Temukan circle-mu ✨", color = Purple, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text("Bergabung, berbagi ide, dan jaga komunitas tetap ramah.", color = Ink, fontSize = 12.sp)
+                    Text("Pilih komunitas untuk menandainya sebagai favoritmu di demo ini.", color = Ink, fontSize = 12.sp)
+                    Text("${joined.size} komunitas dipilih", color = Purple, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                 }
             }
         }
-        items(groups.size) { index ->
-            val group = groups[index]
+        items(groups) { group ->
+            val isJoined = group.first in joined
             Card(Modifier.padding(horizontal = 18.dp, vertical = 6.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(group.third, fontSize = 25.sp)
@@ -246,11 +248,16 @@ private fun CommunityScreen(modifier: Modifier = Modifier) {
                         Text(group.first, color = Ink, fontWeight = FontWeight.Bold)
                         Text(group.second, color = Muted, fontSize = 11.sp)
                     }
-                    OutlinedButton(onClick = { }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text("Lihat", fontSize = 11.sp) }
+                    OutlinedButton(
+                        onClick = { if (isJoined) joined.remove(group.first) else joined.add(group.first) },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Text(if (isJoined) "Dipilih ✓" else "Pilih", fontSize = 11.sp)
+                    }
                 }
             }
         }
-        item { Text("Daftar komunitas contoh. Fitur bergabung membutuhkan backend.", Modifier.padding(20.dp), color = Muted, fontSize = 10.sp) }
+        item { Text("Pilihan komunitas hanya tersimpan sementara dalam demo aplikasi. Belum ada server atau anggota sungguhan.", Modifier.padding(20.dp), color = Muted, fontSize = 10.sp) }
     }
 }
 
