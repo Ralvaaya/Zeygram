@@ -16,7 +16,8 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() >= 1
-        && request.resource.data.displayName.size() <= 40;
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.createdAt == request.time;
       allow update: if isSelf(uid)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.diff(resource.data).affectedKeys()
@@ -43,7 +44,8 @@ service cloud.firestore {
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 4000
-          && request.resource.data.kind == 'text';
+          && request.resource.data.kind == 'text'
+          && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }
     }
