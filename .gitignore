@@ -1,0 +1,18 @@
+# Android / Gradle
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# Firebase project-specific configuration and credentials
+app/google-services.json
+.firebaserc
+service-account*.json
+*-adminsdk-*.json
+
+# Signing credentials
+*.jks
+*.keystore
+keystore.properties
